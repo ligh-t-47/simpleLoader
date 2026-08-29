@@ -4,6 +4,8 @@ Elf32_Ehdr *ehdr;
 Elf32_Phdr *phdr;
 int fd;
 
+int phdr_idx = -1;
+
 /*
  * release memory and other cleanups
  */
@@ -14,16 +16,49 @@ void loader_cleanup() {
 /*
  * Load and run the ELF executable file
  */
-void load_and_run_elf(char** exe) {
-  fd = open(argv[1], O_RDONLY);
+void load_and_run_elf(char* exe) {
+  
   // 1. Load entire binary content into the memory from the ELF file.
+
+  fd = open(exe, O_RDONLY);
+
+	int ehdr_size = sizeof(Elf32_Ehdr);
+	ehdr = malloc(ehdr_size);
+	read(fd, ehdr, ehdr_size);
+  
   // 2. Iterate through the PHDR table and find the section of PT_LOAD 
   //    type that contains the address of the entrypoint method in fib.c
+
+	int phdr_size = ehdr -> e_phnum * sizeof(Elf32_Phdr);
+	phdr = malloc(phdr_size);
+
+	pread(fd, phdr, phdr_size, ehdr -> e_phoff);
+
+	for (int i = 0; i < ehdr -> e_phnum; i++) {
+		if (phdr[i].p_type == PT_LOAD) {
+			if (((ehdr -> e_entry) >= phdr[i].p_vaddr) && ((ehdr -> e_entry) < (phdr[i].p_vaddr + phdr[i].p_memsz))) {
+        			phdr_idx = i;
+        			break;
+			}
+		}
+	}
+  
   // 3. Allocate memory of the size "p_memsz" using mmap function 
   //    and then copy the segment content
+
+
+  
   // 4. Navigate to the entrypoint address into the segment loaded in the memory in above step
+
+
+  
   // 5. Typecast the address to that of function pointer matching "_start" method in fib.c.
+
+
+  
   // 6. Call the "_start" method and print the value returned from the "_start"
+  
   int result = _start();
   printf("User _start return value = %d\n",result);
+  
 }

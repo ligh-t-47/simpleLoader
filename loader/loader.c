@@ -4,13 +4,17 @@ Elf32_Ehdr *ehdr;
 Elf32_Phdr *phdr;
 int fd;
 
+void *virtual_mem;
 int phdr_idx = -1;
 
 /*
  * release memory and other cleanups
  */
 void loader_cleanup() {
-  
+  free(ehdr);
+	free(phdr);
+	munmap(virtual_mem, phdr[phdr_idx].p_memsz);
+	close(fd);
 }
 
 /*

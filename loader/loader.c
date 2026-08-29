@@ -45,16 +45,17 @@ void load_and_run_elf(char* exe) {
   
   // 3. Allocate memory of the size "p_memsz" using mmap function 
   //    and then copy the segment content
-
-
+  virtual_mem = mmap(NULL, phdr[phdr_idx].p_memsz, PROT_READ|PROT_WRITE|PROT_EXEC, MAP_ANONYMOUS|MAP_PRIVATE, 0, 0);
+	pread(fd, virtual_mem, phdr[phdr_idx].p_filesz, phdr[phdr_idx].p_offset);
   
   // 4. Navigate to the entrypoint address into the segment loaded in the memory in above step
 
-
+  int offset = (ehdr -> e_entry) - (phdr[phdr_idx].p_vaddr);
   
   // 5. Typecast the address to that of function pointer matching "_start" method in fib.c.
 
-
+  void* entrypoint = (char *)virtual_mem + offset;
+	int (*_start)() = (int (*)())entrypoint;
   
   // 6. Call the "_start" method and print the value returned from the "_start"
   

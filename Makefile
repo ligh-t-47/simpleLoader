@@ -1,3 +1,9 @@
-#invoke make inside following directories and in this order: loader, launch, fib
-#move the lib_simpleloader.so and launch binaries inside bin directory
+#Create 32-bit executable for fib.c by using the gcc flags as mentioned in the PDF
 #Provide the command for cleanup
+
+all:
+        gcc -m32 -no-pie -nostdlib -o fib fib.c
+
+clean:
+        -rm -f fib
+

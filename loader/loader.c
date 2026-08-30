@@ -26,8 +26,17 @@ void load_and_run_elf(char* exe) {
 
   fd = open(exe, O_RDONLY);
 
+  if ( fd < 0 ) {
+	printf("Error :- Unable to open the file %s\n", exe);
+	return;
+  }
+
 	int ehdr_size = sizeof(Elf32_Ehdr);
 	ehdr = malloc(ehdr_size);
+	if (ehdr == NULL) {
+		printf("Error :- Unable to allocate memory for ELF header\n");
+		return;
+	}
 	read(fd, ehdr, ehdr_size);
   
   // 2. Iterate through the PHDR table and find the section of PT_LOAD 
@@ -35,6 +44,10 @@ void load_and_run_elf(char* exe) {
 
 	int phdr_size = ehdr -> e_phnum * sizeof(Elf32_Phdr);
 	phdr = malloc(phdr_size);
+	if (phdr == NULL) {
+		printf("Error :- Unable to allocate memory for Program header\n");
+		return;
+	}
 
 	pread(fd, phdr, phdr_size, ehdr -> e_phoff);
 
@@ -46,10 +59,18 @@ void load_and_run_elf(char* exe) {
 			}
 		}
 	}
-  
+	if (phdr_idx == -1) {
+		printf("Error :- Unable to find any load segement which meets the criteria\n");
+		return;
+	}
+
   // 3. Allocate memory of the size "p_memsz" using mmap function 
   //    and then copy the segment content
   virtual_mem = mmap(NULL, phdr[phdr_idx].p_memsz, PROT_READ|PROT_WRITE|PROT_EXEC, MAP_ANONYMOUS|MAP_PRIVATE, 0, 0);
+  if (virtual_mem == MAP_FAILED) {
+	printf("Error :- Unable to allocate memory for the segment\n");
+	return;
+  }
 	pread(fd, virtual_mem, phdr[phdr_idx].p_filesz, phdr[phdr_idx].p_offset);
   
   // 4. Navigate to the entrypoint address into the segment loaded in the memory in above step

@@ -78,7 +78,11 @@ void load_and_run_elf(char* exe) {
 		printf("Error :- Unable to allocate memory for the segment\n");
 		return;
   	}
-	pread(fd, virtual_mem, phdr[phdr_idx].p_filesz, phdr[phdr_idx].p_offset);
+	if (pread(fd, virtual_mem, phdr[phdr_idx].p_filesz,
+          phdr[phdr_idx].p_offset) != phdr[phdr_idx].p_filesz) {
+    printf("Error :- Unable to read segment\n");
+    return;
+}
   
   // 4. Navigate to the entrypoint address into the segment loaded in the memory in above step
 

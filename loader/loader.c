@@ -37,7 +37,6 @@ void load_and_run_elf(char* exe) {
 		printf("Error :- Unable to allocate memory for ELF header\n");
 		return;
 	}
-	read(fd, ehdr, ehdr_size);
 	if (read(fd, ehdr, ehdr_size) != ehdr_size) {
     	printf("Error :- Unable to read ELF header\n");
     	return;
@@ -53,7 +52,7 @@ void load_and_run_elf(char* exe) {
 		return;
 	}
 
-	pread(fd, phdr, phdr_size, ehdr -> e_phoff);
+	
 	if (pread(fd, phdr, phdr_size, ehdr->e_phoff) != phdr_size) {
     	printf("Error :- Unable to read program headers\n");
     	return;

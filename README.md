@@ -18,6 +18,9 @@ In this assignment, we implemented a simple ELF Loader in C that takes an ELF ex
 3. Type `make`.
 4. Type `./bin/launch test/fib` to get our answer.
 
+## Github Repository
+https://github.com/ligh-t-47/simpleLoader
+
 ## AI Usage
 1. We used AI to increase our understanding of the assignment.
 2. We used AI to learn the required C Syntax which included `open()`, `pread()`, `mmap()`, `ehdr`, `phdr` and function pointers.

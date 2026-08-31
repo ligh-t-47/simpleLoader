@@ -11,9 +11,9 @@ int phdr_idx = -1;
  * release memory and other cleanups
  */
 void loader_cleanup() {
-  free(ehdr);
+  munmap(virtual_mem, phdr[phdr_idx].p_memsz);
+	free(ehdr);
 	free(phdr);
-	munmap(virtual_mem, phdr[phdr_idx].p_memsz);
 	close(fd);
 }
 
@@ -38,6 +38,10 @@ void load_and_run_elf(char* exe) {
 		return;
 	}
 	read(fd, ehdr, ehdr_size);
+	if (read(fd, ehdr, ehdr_size) != ehdr_size) {
+    	printf("Error :- Unable to read ELF header\n");
+    	return;
+}
   
   // 2. Iterate through the PHDR table and find the section of PT_LOAD 
   //    type that contains the address of the entrypoint method in fib.c
@@ -50,6 +54,10 @@ void load_and_run_elf(char* exe) {
 	}
 
 	pread(fd, phdr, phdr_size, ehdr -> e_phoff);
+	if (pread(fd, phdr, phdr_size, ehdr->e_phoff) != phdr_size) {
+    	printf("Error :- Unable to read program headers\n");
+    	return;
+}
 
 	for (int i = 0; i < ehdr -> e_phnum; i++) {
 		if (phdr[i].p_type == PT_LOAD) {
